@@ -52,7 +52,7 @@ class HybridRetriever:
         top_candidates = sorted(rrf_scores, key=rrf_scores.get, reverse=True)[: max(top_k * 2, 5)]
 
         # 4. Cross-encoder reranking
-        pairs = [[filters.clean_query, docs[i]] for i in top_candidates]
+        pairs = [[filters.expanded_query or filters.clean_query, docs[i]] for i in top_candidates]
         ce_scores = self.reranker.predict(pairs)
         reranked = sorted(zip(top_candidates, ce_scores), key=lambda x: x[1], reverse=True)[:top_k]
 

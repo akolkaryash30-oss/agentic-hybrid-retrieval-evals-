@@ -1,5 +1,5 @@
-from src.filters import parse_intent
 import pandas as pd
+from src.filters import expand_query_with_synonyms, parse_intent
 
 
 def test_regex_boundary_leak_fixed():
@@ -22,3 +22,9 @@ def test_hard_filter_zero_violations():
     assert (filtered["stipend"] >= 50000).all()
     assert (filtered["is_agency"] == False).all()  # noqa: E712
     assert (filtered["location"] == "Remote").all()
+
+
+def test_synonym_expansion_for_evals():
+    expanded = expand_query_with_synonyms("remote llm evals")
+    assert "evaluation loops" in expanded
+    assert "language model" in expanded
