@@ -17,4 +17,4 @@ jobs:
       - name: Install test dependencies
         run: pip install pytest pydantic pandas
       - name: Run filter & constraint tests
-        run: pytest -v
+        run: python -m pytest -v
