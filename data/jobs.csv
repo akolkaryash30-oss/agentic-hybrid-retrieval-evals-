@@ -1,0 +1,9 @@
+id,title,company,location,stipend,is_agency,desc
+1,AI Engineer Intern,Elip AI,Remote,60000,False,"Build LLM agents, RAG retrieval pipelines, automated evals, Python, PostgreSQL."
+2,ML Intern (Research Only),Academic Lab,Bangalore,25000,False,"Read arXiv papers, prove math theorems, PyTorch theory. No production code."
+3,Python AI Developer,HireFast Staffing,Remote,70000,True,Recruiting agency placing AI engineers for client LLM agent and RAG projects.
+4,Backend & AI Intern,DevTools Startup,Remote,55000,False,"Ship FastAPI endpoints, MCP servers for AI agents, Docker, SQL metadata filtering."
+5,AI Internship (Unpaid),Stealth X,Remote,0,False,Unpaid internship building RAG chatbots and semantic search using OpenAI.
+6,Product Engineer Intern,Analytics Co,Bangalore,80000,False,"Full-stack TypeScript, Python, ClickHouse big data pipelines, AI agent tools."
+7,Data Entry & AI Tagging,BPO Corp,Remote,15000,False,Manual labeling of text datasets for machine learning training.
+8,LLM Eval Engineer,AgentOps,Remote,90000,False,"Design golden datasets, LLM-as-a-judge evaluation loops, hallucination detection."

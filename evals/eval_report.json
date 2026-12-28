@@ -1,0 +1,72 @@
+{
+  "timestamp_utc": "2026-12-28T14:11:13.875618+00:00",
+  "models": {
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "fusion": "RRF(k=60)"
+  },
+  "summary": {
+    "mean_precision@k": 0.7778,
+    "mean_recall@k": 0.8889,
+    "mrr": 1.0,
+    "constraint_violation_rate": 0.0
+  },
+  "cases": [
+    {
+      "query": "AI internship building LLM agents, evals, Python shipping code",
+      "k": 3,
+      "expected": [
+        1,
+        4,
+        8
+      ],
+      "got": [
+        1,
+        6,
+        4
+      ],
+      "missed": [
+        8
+      ],
+      "precision@k": 0.6667,
+      "recall@k": 0.6667,
+      "mrr": 1.0,
+      "violation_rate": 0.0
+    },
+    {
+      "query": "MCP servers, backend APIs, SQL filtering for AI agents",
+      "k": 3,
+      "expected": [
+        1,
+        4
+      ],
+      "got": [
+        4,
+        1,
+        8
+      ],
+      "missed": [],
+      "precision@k": 0.6667,
+      "recall@k": 1.0,
+      "mrr": 1.0,
+      "violation_rate": 0.0
+    },
+    {
+      "query": "LLM evaluation harness, golden datasets, hallucination checks",
+      "k": 2,
+      "expected": [
+        1,
+        8
+      ],
+      "got": [
+        8,
+        1
+      ],
+      "missed": [],
+      "precision@k": 1.0,
+      "recall@k": 1.0,
+      "mrr": 1.0,
+      "violation_rate": 0.0
+    }
+  ]
+}
