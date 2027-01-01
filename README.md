@@ -1,43 +1,54 @@
 # Hybrid Retrieval & Eval Engine
 
-Vector search on its own is bad at hard rules. You say "no agencies", "no unpaid" or "remote only", and those jobs still show up. In this small job-matching pipeline, deterministic code filters them out first, and then BM25, dense retrieval, and a cross-encoder reranker do the ranking.
+A job-search retrieval API combining hard eligibility filters, keyword search, dense retrieval, and cross-encoder reranking.
 
-I built it mainly to learn two things: how to keep hard "no X" constraints out of the embedding model, and how to measure retrieval misses with a script instead of eyeballing the output.
+Semantic similarity alone is not enough for job search. A result can look relevant while violating a user's minimum stipend, location, or agency preference. This repo keeps hard rules in code and leaves ranking to the models.
 
 ## How it works
 
-1. `src/filters.py` reads a plain-text query, extracts `min_stipend`, `allow_agency`, and `locations`, and validates them with Pydantic.
-2. Jobs that violate these rules are dropped before retrieval, so the ranking models never see them.
-3. `src/retrieval.py` runs BM25 (`BM25Okapi`) and dense search (`BAAI/bge-small-en-v1.5`), then merges the two lists with Reciprocal Rank Fusion (`k=60`).
-4. `cross-encoder/ms-marco-MiniLM-L-6-v2` scores each `(query, job_description)` pair and selects the final top K.
-5. `src/api.py` exposes a FastAPI app with `POST /search` and `GET /evals/latest`. An optional MCP server (`src/mcp_server.py`) lets you call the pipeline directly from Claude Desktop.
+1. **Query parsing** — `src/filters.py` extracts constraints like `min_stipend`, `allow_agency`, and `locations` from plain-text queries. Pydantic validates the parsed filters.
+2. **Hard filtering** — Ineligible jobs are dropped before retrieval, so they cannot enter the candidate set.
+3. **Hybrid retrieval** — `src/retrieval.py` runs `BM25Okapi` and `BAAI/bge-small-en-v1.5`, then merges both lists with Reciprocal Rank Fusion (`k=60`).
+4. **Reranking** — `cross-encoder/ms-marco-MiniLM-L-6-v2` reranks the retrieved query–job pairs.
+5. **Serving** — FastAPI (`src/api.py`) exposes `POST /search` and `GET /evals/latest`. An optional MCP server (`src/mcp_server.py`) lets you call it directly from Claude Desktop.
 
-## Eval results
+## Evaluation
 
-The current test set is synthetic and small (3 queries, 8 jobs in `data/jobs.csv`, `K = 2–3`), so don't read too much into the absolute numbers yet. Raw output lives in `evals/eval_report.json`.
+The initial sanity-check runs on a small synthetic set of 3 queries and 8 jobs (`K = 2–3`). Raw output is in `evals/eval_report.json`.
 
-| Metric | Score |
+| Metric | Result |
 | :--- | :--- |
 | Precision@K | 0.7778 |
 | Recall@K | 0.8889 |
 | MRR | 1.0000 |
-| nDCG@K | *run snippet below* |
 | Constraint violation rate | 0.00% |
 
-The top result was relevant for all 3 queries, and no job slipped past the agency or stipend filters.
+The top result was relevant for all 3 queries, and no job passed the agency or stipend filters when it should have been excluded. These are early sanity-check numbers, not a benchmark of real-world performance.
 
 ## A bug I fixed
 
-Removing salary text like `50k+` left a stray `+` in `clean_query`. Changing the regex to `\d+k\+?` (without the closing `\b`) fixed it.
+Stripping salary strings like `50k+` left a stray `+` in `clean_query`. Changing the regex to `\d+k\+?` (without the closing `\b`) fixed it.
 
 ## What's still rough
 
-* **Rigid constraint parser:** If you word a constraint in a way the parser doesn't recognise, it slips through.
-* **Reranker ordering on broad queries:** For a broad query about LLM agents and evals, it ranked Job 6 (Product Engineer Intern) above Job 8 (LLM Eval Engineer). I want to test query expansion and reranker calibration next.
-* **Literal keyword grounding:** The grounding check only caught "remote" on Job 8 because the posting says "evaluation loops" instead of "evals". A lightweight synonym map should fix this.
+- **Rigid parser:** If a constraint is phrased in a way the parser doesn't recognize, it slips through.
+- **Reranker ordering:** For a broad query about LLM agents and evals, it ranked Product Engineer Intern above LLM Eval Engineer.
+- **Terminology mismatch:** A query using `"evals"` did not always align cleanly with job descriptions using `"evaluation loops"`.
 
-## Running it
+## Project structure
 
-```bash
-pip install -r requirements.txt
-uvicorn src.api:app --reload
+```text
+.
+├── src/
+│   ├── api.py
+│   ├── filters.py
+│   ├── retrieval.py
+│   └── mcp_server.py
+├── data/
+│   └── jobs.csv
+├── evals/
+│   └── eval_report.json
+├── tests/
+├── Dockerfile
+├── requirements.txt
+└── README.md
